@@ -26,6 +26,7 @@
     "build-islands": "cd islands && yarn build"
   },
   "dependencies": {
+    "@egen-civitas/esm-embed-client": "0.14.0",
     "@frappe/cloud-sdk": "^0.7.1",
     "html2canvas": "^1.4.1"
   }

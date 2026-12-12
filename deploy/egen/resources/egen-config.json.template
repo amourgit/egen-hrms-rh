@@ -1,0 +1,17 @@
+{
+  "manifestVersion": 1,
+  "name": "@civitas/esm-hrms-app",
+  "version": "@EGEN_APP_VERSION@",
+  "title": "Ressources humaines",
+  "url": "@EGEN_PUBLIC_URL@",
+  "route": "rh",
+  "technology": "other",
+  "navigation": { "mode": "history", "basePath": "/" },
+  "placement": { "rail": "left", "group": "Ressources humaines", "icon": "Users" },
+  "capabilities": { "navigation": {} },
+  "iframe": {
+    "sandbox": ["allow-downloads", "allow-forms", "allow-modals", "allow-popups", "allow-popups-to-escape-sandbox"],
+    "allow": ["clipboard-read", "clipboard-write", "fullscreen"]
+  },
+  "config": {}
+}

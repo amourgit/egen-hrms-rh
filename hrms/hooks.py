@@ -28,6 +28,7 @@ add_to_apps_screen = [
 # app_include_css = "/assets/hrms/css/hrms.css"
 app_include_js = [
 	"hrms.bundle.js",
+	"egen_embed.bundle.js",
 ]
 app_include_css = "hrms.bundle.css"
 code_only_modules = {"HR": ["HR Setup"]}
@@ -38,6 +39,8 @@ app_include_icons = ["/assets/hrms/icons/module-icons.svg"]
 # include js, css files in header of web template
 # web_include_css = "/assets/hrms/css/hrms.css"
 # web_include_js = "/assets/hrms/js/hrms.js"
+# The login page is a website page: link it to the EGEN Core too (inside its iframe only; see public/js/egen).
+web_include_js = ["egen_embed.bundle.js"]
 
 # include custom scss in every website theme (without file extension ".scss")
 # website_theme_scss = "hrms/public/scss/website"

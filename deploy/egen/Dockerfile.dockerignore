@@ -1,0 +1,20 @@
+# Build context of deploy/egen/Dockerfile (BuildKit reads <Dockerfile>.dockerignore next to the Dockerfile).
+**/.git
+**/node_modules
+.github
+# Built by the image build itself
+hrms/public/dist
+hrms/public/app_builds
+hrms/public/frontend
+**/dist
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+# Local secrets never enter an image
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx

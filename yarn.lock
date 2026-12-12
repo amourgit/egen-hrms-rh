@@ -2,6 +2,18 @@
 # yarn lockfile v1
 
 
+"@egen-civitas/esm-embed-client@0.14.0":
+  version "0.14.0"
+  resolved "https://registry.yarnpkg.com/@egen-civitas/esm-embed-client/-/esm-embed-client-0.14.0.tgz#4be6bce2168671ad4e8941e9a597ee3cc84da121"
+  integrity sha512-O86Ee3Y0BWJ8k5xmmmpEDeNgsBrxJk/KEtjIZpJ/dDVmdXv8IJzLXcQA5MbLEHCmv1hx3A8OlKefPTPoxUK+bA==
+  dependencies:
+    "@egen-civitas/esm-embed-protocol" "^0.15.0"
+
+"@egen-civitas/esm-embed-protocol@^0.15.0":
+  version "0.15.0"
+  resolved "https://registry.yarnpkg.com/@egen-civitas/esm-embed-protocol/-/esm-embed-protocol-0.15.0.tgz#8c1a4e28d31d39232dc54e6722b2bc8f88523584"
+  integrity sha512-4m0+tllq+2E/edqRh62i+Iz/njvMQOXHpYY4P2UX649honFbq45Ds2PbCRHCmOI9X3bmXo0gmw1HGVVE4p26iQ==
+
 "@frappe/cloud-sdk@^0.7.1":
   version "0.7.1"
   resolved "https://registry.yarnpkg.com/@frappe/cloud-sdk/-/cloud-sdk-0.7.1.tgz#e1d055e3ec4ac72bd9e11696797686b1c7637bf9"
