@@ -39,8 +39,12 @@ Off by default: with both variables empty, Frappe HR keeps refusing to be framed
 
 | Variable | Role |
 | --- | --- |
-| `EGEN_FRAME_ANCESTORS` | Shell origin(s) allowed to frame the app: https, or http on localhost. Space or comma separated. |
-| `EGEN_PUBLIC_URL` | Public URL of this app. Published as `/egen-config.json`; also the site's `host_name`. |
+| `EGEN_FRAME_ANCESTORS` | Shell origin(s) allowed to frame the app. Space or comma separated. The Core is `http://egen.com` (and `http://esm.egen.com`). |
+| `EGEN_PUBLIC_URL` | Public URL of this app (`http://rh.egen.com`). Published as `/egen-config.json`; also the site's `host_name`. |
+| `EGEN_PLAIN_HTTP_DOMAINS` | Domains (and subdomains) where plain http is accepted in the two values above. Default `egen.com`; https is always accepted, and so is http on localhost. |
+
+An origin is a bare `scheme://host[:port]`: a path, credentials, or a look-alike host (`notegen.com`,
+`egen.com.evil.org`) is refused and logged at start.
 
 The desk sends no anti-framing header itself: nginx does (`X-Frame-Options: SAMEORIGIN`). With embedding on, the edge
 replaces it by `Content-Security-Policy: frame-ancestors 'self' <origins>`, publishes the allowed origins
@@ -52,12 +56,18 @@ theme and notifications stay Frappe's own; users sign in to Frappe, not through 
 Web forms published by Frappe set their own `frame-ancestors`; the browser applies both policies, so a public web form
 is framable by the Core only if it also lists the Core in its "Allowed embedding domains".
 
-**Cookies.** Inside an iframe, a cross-site cookie is dropped by browsers, and Frappe's session cookie (`sid`) is
-`SameSite=Lax`. Put Frappe HR and the Core on the same registrable domain (`rh.example.org` and `core.example.org`; two
-ports of `localhost` also count). On unrelated domains the session will not hold inside the frame.
+**Domain and routing.** The platform lives on `egen.com`: the Core is `egen.com` (and `esm.egen.com`), this app is
+`rh.egen.com`. The compose file joins the external network `gateway-network` (create it once with
+`docker network create gateway-network`; Traefik is on it) and carries the Traefik labels for `APP_HOST`. For a browser
+that does not resolve `*.egen.com` yet, map it in the hosts file to the Traefik host. Plain http is what runs today; when
+TLS ends at Traefik, switch the URLs above to https and set `TRUST_UPSTREAM_FORWARDED_PROTO=on`.
 
-In the Core's `external-apps.json` (`embed` array) the app is approved at its public URL, then `yarn external:sync`
-and a Shell restart.
+**Cookies.** Inside an iframe, a cross-site cookie is dropped by browsers, and Frappe's session cookie (`sid`) is
+`SameSite=Lax`. `rh.egen.com` and `egen.com` share the registrable domain, so the session holds in the frame. Keep every
+EGEN app on a subdomain of the Core's domain.
+
+In the Core's `external-apps.json` (`embed` array) the app is approved at `http://rh.egen.com`, then
+`yarn external:sync` and a Shell restart.
 
 ## Directory: OpenLDAP and Keycloak, without duplicating people
 

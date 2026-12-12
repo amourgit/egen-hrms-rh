@@ -79,6 +79,39 @@ describe("egen-embed.sh", () => {
 		assert.equal(existsSync(path.join(out, "egen-host-origins.json")), true);
 	});
 
+	it("accepts the platform domain over plain http, and only it (and localhost)", () => {
+		run({
+			EGEN_FRAME_ANCESTORS:
+				"http://egen.com http://esm.egen.com http://rh.egen.com:8080 https://egen.com http://localhost:8081 http://[::1]:3000",
+			EGEN_PUBLIC_URL: "http://rh.egen.com",
+		});
+		assert.deepEqual(JSON.parse(readFileSync(path.join(out, "egen-host-origins.json"), "utf8")).hostOrigins, [
+			"http://egen.com",
+			"http://esm.egen.com",
+			"http://rh.egen.com:8080",
+			"https://egen.com",
+			"http://localhost:8081",
+			"http://[::1]:3000",
+		]);
+		assert.equal(JSON.parse(readFileSync(path.join(out, "egen-config.json"), "utf8")).url, "http://rh.egen.com");
+	});
+
+	it("refuses look-alike hosts and anything but a bare origin", () => {
+		run({
+			EGEN_FRAME_ANCESTORS:
+				"http://notegen.com http://xegen.com http://egen.com.evil.org http://evil.org/.egen.com http://a@rh.egen.com http://rh.egen.com/path http://evil.com",
+		});
+		assert.equal(existsSync(path.join(out, "egen-host-origins.json")), false);
+		assert.doesNotMatch(readFileSync(headers, "utf8"), /frame-ancestors/);
+	});
+
+	it("takes the plain-http domains from EGEN_PLAIN_HTTP_DOMAINS", () => {
+		run({ EGEN_FRAME_ANCESTORS: "http://egen.com http://core.example.org", EGEN_PLAIN_HTTP_DOMAINS: "example.org" });
+		assert.deepEqual(JSON.parse(readFileSync(path.join(out, "egen-host-origins.json"), "utf8")).hostOrigins, [
+			"http://core.example.org",
+		]);
+	});
+
 	it("removes what a previous start published when embedding is switched off", () => {
 		run({ EGEN_FRAME_ANCESTORS: "https://core.example.org", EGEN_PUBLIC_URL: "https://rh.example.org" });
 		assert.equal(existsSync(path.join(out, "egen-host-origins.json")), true);

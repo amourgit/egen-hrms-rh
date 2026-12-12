@@ -2,10 +2,13 @@
 # Writes the nginx security headers, and lets the EGEN Core embed Frappe HR in an iframe. Runs at container start,
 # from nginx-entrypoint.sh, before the nginx configuration is rendered.
 #
-#   EGEN_FRAME_ANCESTORS  Shell origin(s) allowed to frame the app (space or comma separated; https, or http on
-#                         localhost). Unset: nothing is published and Frappe HR refuses to be framed (X-Frame-Options).
-#   EGEN_PUBLIC_URL       Public URL of this app (https, or http on localhost): published in /egen-config.json.
+#   EGEN_FRAME_ANCESTORS  Shell origin(s) allowed to frame the app (space or comma separated). https, or http on
+#                         localhost or on the plain-http domains below. Unset: nothing is published and Frappe HR
+#                         refuses to be framed (X-Frame-Options).
+#   EGEN_PUBLIC_URL       Public URL of this app (same rule): published in /egen-config.json.
 #   EGEN_APP_VERSION      Version written in that declaration (default 1.0.0).
+#   EGEN_PLAIN_HTTP_DOMAINS  Domains (and their subdomains) where plain http is accepted, space or comma separated.
+#                         Default: egen.com, the platform's own domain (http://egen.com, http://rh.egen.com, ...).
 #
 # The desk sends no anti-framing header itself: it is nginx that does (X-Frame-Options: SAMEORIGIN). With embedding on,
 # the edge replaces it by `Content-Security-Policy: frame-ancestors 'self' <origins>`.
@@ -18,14 +21,27 @@ TEMPLATE="${EGEN_CONFIG_TEMPLATE:-/usr/share/egen/egen-config.json.template}"
 
 log() { echo "egen-embed: $*"; }
 
-# https, or http on localhost; no credentials, no path: an origin and nothing else.
+# An origin and nothing else: scheme, host, optional port; no credentials, no path. https always; http only on
+# localhost and on the plain-http domains (the domain itself or any subdomain of it).
 is_origin() {
+  printf '%s' "$1" | grep -Eq '^https?://(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)(:[0-9]+)?$' || return 1
   case "$1" in
-    https://*) ;;
-    http://localhost|http://localhost:*|http://127.0.0.1|http://127.0.0.1:*|'http://[::1]'|'http://[::1]:'*) ;;
-    *) return 1 ;;
+    https://*) return 0 ;;
   esac
-  printf '%s' "$1" | grep -Eq '^https?://(\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)(:[0-9]+)?$'
+  host="${1#http://}"
+  case "$host" in
+    \[*) host="${host%%]*}]" ;;
+    *) host="${host%%:*}" ;;
+  esac
+  case "$host" in
+    localhost|127.0.0.1|'[::1]') return 0 ;;
+  esac
+  for domain in $(printf '%s' "${EGEN_PLAIN_HTTP_DOMAINS:-egen.com}" | tr ',' ' '); do
+    case "$host" in
+      "$domain"|*."$domain") return 0 ;;
+    esac
+  done
+  return 1
 }
 
 origins=""
