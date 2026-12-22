@@ -401,9 +401,9 @@ ignore_links_on_delete = ["PWA Notification"]
 # Authentication and authorization
 # --------------------------------
 
-# auth_hooks = [
-# 	"hrms.auth.validate"
-# ]
+on_social_login = [
+	"hrms.auth.on_social_login"
+]
 
 # Translation
 # --------------------------------

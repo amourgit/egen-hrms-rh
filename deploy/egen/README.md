@@ -93,6 +93,36 @@ records from the directory with a sync (an n8n workflow calling Frappe's REST AP
 mover / leaver rules). Keep the HR system the source of truth for the employment lifecycle and the directory for the
 identity: neither side re-types the other's data.
 
+### EGEN deployment (configured on the `hrms.localhost` site, kept in its database)
+
+- **Keycloak client `hrms`** (realm `egen`, confidential): redirect URI
+  `<EGEN_PUBLIC_URL>/api/method/frappe.integrations.oauth2_logins.login_via_keycloak`, no PKCE (Frappe/rauth does not
+  do it — do not set `pkce.code.challenge.method` on the client).
+- **Social Login Key `keycloak`**: provider preset `Keycloak`, `base_url` =
+  `http://auth.egen.com/authentification/realms/egen`, `client_id`/`client_secret` of the client, `sign_ups = Allow`,
+  `trust_email_without_verified_claim = 1`.
+- **`email_verified`**: Keycloak emits `false` for LDAP users and Frappe refuses the login on an explicit `false`.
+  Fixed at the source: a `hardcoded-attribute-mapper` named `email-verified-true` (`user.model.attribute =
+  emailVerified`, `attribute.value = true`) on **both** LDAP federation providers of the realm. jdoe was also set
+  `emailVerified = true` once via the admin API.
+- **LDAP Settings** (direct OpenLDAP): `ldap_server_url = ldap://192.168.1.77:1389` (published port; the backend
+  cannot resolve the `openldap` hostname), `base_dn` = the **bind DN** `cn=admin,dc=civitas,dc=ga` (Frappe reuses this
+  field as the bind DN — the search bases are the `ldap_search_path_*` fields), `password` = the OpenLDAP admin
+  password, `ldap_search_string = (uid={0})`, fields `uid`/`mail`/`givenName`/`sn`, search path
+  `ou=users,dc=civitas,dc=ga`, `default_user_type = System User`, `default_role = Desk User` (a System User needs a
+  desk-access role or Frappe demotes it), `do_not_create_new_user = 0`.
+- **System Settings**: `allow_login_using_user_name = 1` so the login form accepts `jdoe` as well as the e-mail.
+- **`hrms/auth.py` + `on_social_login` hook** (this fork): on a Keycloak login it sets `username =
+  preferred_username`, `user_type = System User`, role `Desk User`, links an unlinked `Employee` by e-mail
+  (`personal_email`/`company_email`) and then adds `Employee Self Service` + `Employee` — ERPNext strips those two
+  roles on every User save while no Employee is linked (`validate_employee_role`), so they are only kept for actual
+  employees. Non-employee SSO users keep `Desk User` only.
+- Both paths converge on the same User: matching is by e-mail (`john.doe@civitas.ga`), so an SSO login and an LDAP
+  form login land on the same account.
+
+These settings live in the site database (`sites` volume), not in `extra.env`: recreating the stack keeps them;
+recreating the **site** (`create-site` on an empty `sites` volume) loses them — re-run the steps above.
+
 ## Keeping up with upstream
 
 ```bash
@@ -102,9 +132,9 @@ git merge upstream/develop    # or the release branch you follow; re-run the che
 ```
 
 Our changes stay small and isolated: `deploy/egen/`, `.github/workflows/egen-images.yml`,
-`hrms/public/js/egen/`, two lines in `hrms/hooks.py` (`app_include_js`, `web_include_js`), one dependency
-(`@egen-civitas/esm-embed-client`) in `package.json` and `yarn.lock`. You now own security fixes for this fork: follow
-the Frappe and Frappe HR security advisories.
+`hrms/public/js/egen/`, `hrms/auth.py` + the `on_social_login` line in `hrms/hooks.py`, `app_include_js` /
+`web_include_js` in `hrms/hooks.py`, one dependency (`@egen-civitas/esm-embed-client`) in `package.json` and
+`yarn.lock`. You now own security fixes for this fork: follow the Frappe and Frappe HR security advisories.
 
 ## Licence
 

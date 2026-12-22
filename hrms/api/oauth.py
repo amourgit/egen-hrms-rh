@@ -33,3 +33,27 @@ def oauth_providers():
 			)
 
 	return out
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])  # nosemgrep: guest-whitelisted-method
+@rate_limit(limit=60, seconds=60)
+def keycloak_silent_login():
+	"""Start the Keycloak OIDC flow with prompt=none (EGEN embed silent SSO)."""
+	from frappe.utils import oauth as frappe_oauth
+
+	if "keycloak" not in frappe_oauth.get_oauth2_providers():
+		frappe.throw("Keycloak social login is not configured", frappe.DoesNotExistError)
+
+	flow = frappe_oauth.get_oauth2_flow("keycloak")
+	auth_url_data = frappe_oauth.get_oauth2_providers()["keycloak"].get("auth_url_data", {})
+	state = frappe_oauth.create_oauth_state("/hrms")
+
+	data = {
+		"redirect_uri": frappe_oauth.get_redirect_uri("keycloak"),
+		"state": state,
+	}
+	data.update(auth_url_data)
+	data["prompt"] = "none"
+
+	frappe.local.response["type"] = "redirect"
+	frappe.local.response["location"] = flow.get_authorize_url(**data)
