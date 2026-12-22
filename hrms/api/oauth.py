@@ -57,3 +57,32 @@ def keycloak_silent_login():
 
 	frappe.local.response["type"] = "redirect"
 	frappe.local.response["location"] = flow.get_authorize_url(**data)
+
+
+@frappe.whitelist(allow_guest=True, methods=["POST"])  # nosemgrep: guest-whitelisted-method
+def backchannel_logout(logout_token: str | None = None):
+	"""OpenID Connect Back-Channel Logout: Keycloak ends every session of the signed-out user."""
+	import jwt
+
+	key = frappe.get_doc("Social Login Key", "keycloak")
+	issuer = (key.base_url or "").rstrip("/")
+	try:
+		jwks = jwt.PyJWKClient(f"{issuer}/protocol/openid-connect/certs")
+		claims = jwt.decode(
+			logout_token,
+			jwks.get_signing_key_from_jwt(logout_token).key,
+			algorithms=["RS256", "ES256", "PS256"],
+			audience=key.client_id,
+			issuer=issuer,
+			options={"require": ["iat", "iss", "aud"]},
+		)
+	except jwt.PyJWTError:
+		frappe.throw("Invalid logout token", frappe.AuthenticationError)
+
+	events = claims.get("events") or {}
+	if "http://schemas.openid.net/event/backchannel-logout" not in events or "nonce" in claims:
+		frappe.throw("Not a logout token", frappe.AuthenticationError)
+
+	user = claims.get("sub") and frappe.db.get_global(f"egen_oidc_sub:{claims['sub']}")
+	if user:
+		frappe.sessions.clear_sessions(user=user, force=True)

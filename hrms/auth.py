@@ -18,6 +18,10 @@ def on_social_login(user, provider, claims):
 	if provider != "keycloak":
 		return
 
+	# The back-channel logout token identifies the user by "sub" only.
+	if claims.get("sub"):
+		frappe.db.set_global(f"egen_oidc_sub:{claims['sub']}", user)
+
 	doc = frappe.get_doc("User", user)
 
 	username = (claims.get("preferred_username") or "").strip()

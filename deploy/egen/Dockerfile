@@ -20,6 +20,7 @@ FROM python:${PYTHON_VERSION}-slim-${DEBIAN_BASE} AS base
 COPY deploy/egen/resources/nginx-template.conf /templates/nginx/frappe.conf.template
 COPY deploy/egen/resources/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
 COPY deploy/egen/resources/egen-embed.sh /usr/local/bin/egen-embed.sh
+COPY deploy/egen/resources/sso/ /usr/share/egen/sso/
 COPY deploy/egen/resources/egen-config.json.template /usr/share/egen/egen-config.json.template
 
 ARG INSTALL_WKHTMLTOPDF=true

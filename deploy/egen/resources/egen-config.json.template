@@ -9,7 +9,7 @@
   "navigation": { "mode": "history", "basePath": "/" },
   "placement": { "rail": "left", "group": "Ressources humaines", "icon": "Users" },
   "capabilities": { "navigation": {} },
-  "auth": { "silentSso": "/api/method/hrms.api.oauth.keycloak_silent_login" },
+  "auth": { "silentSso": "/egen-sso.html" },
   "iframe": {
     "sandbox": ["allow-downloads", "allow-forms", "allow-modals", "allow-popups", "allow-popups-to-escape-sandbox"],
     "allow": ["clipboard-read", "clipboard-write", "fullscreen"]
