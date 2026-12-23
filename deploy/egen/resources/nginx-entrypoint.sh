@@ -70,6 +70,7 @@ fi
 
 # EGEN: security headers (framing) and the declaration published for the Core.
 /usr/local/bin/egen-embed.sh
+sh /usr/local/bin/egen-guard.sh
 
 # shellcheck disable=SC2016
 envsubst '${BACKEND}

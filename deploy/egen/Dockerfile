@@ -21,6 +21,10 @@ COPY deploy/egen/resources/nginx-template.conf /templates/nginx/frappe.conf.temp
 COPY deploy/egen/resources/nginx-entrypoint.sh /usr/local/bin/nginx-entrypoint.sh
 COPY deploy/egen/resources/egen-embed.sh /usr/local/bin/egen-embed.sh
 COPY deploy/egen/resources/sso/ /usr/share/egen/sso/
+COPY deploy/egen/resources/egen-guard.sh /usr/local/bin/egen-guard.sh
+ENV EGEN_CORE_ROUTE=rh \
+    EGEN_GUARD_DEFAULT_EXCLUDE="/jobs /job_application /job-application /api/ /printview" \
+    EGEN_GUARD_OUT=/usr/share/nginx/egen/egen-guard.js
 COPY deploy/egen/resources/egen-config.json.template /usr/share/egen/egen-config.json.template
 
 ARG INSTALL_WKHTMLTOPDF=true
